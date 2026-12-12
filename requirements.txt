@@ -4,3 +4,4 @@ google-generativeai
 pytesseract
 PyMuPDF
 Pillow
+python-dotenv
