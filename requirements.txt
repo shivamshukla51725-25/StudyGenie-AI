@@ -1,6 +1,6 @@
 flask
 PyPDF2
-google-generativeai
+google-genai
 pytesseract
 PyMuPDF
 Pillow

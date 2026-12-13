@@ -1,9 +1,10 @@
 from flask import Flask, render_template, request
 import PyPDF2
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 import json
 import pytesseract
-import fitz
+import pymupdf
 from PIL import Image
 import io
 import os
@@ -14,9 +15,11 @@ app = Flask(__name__)
 pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 load_dotenv()
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-
-model = genai.GenerativeModel("gemini-flash-latest")
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY"),
+    http_options=types.HttpOptions(api_version="v1beta", timeout=60 * 1000),
+)
+MODEL_NAME = "gemini-flash-latest"
 
 
 def extract_text_normal(pdf_bytes):
@@ -29,7 +32,7 @@ def extract_text_normal(pdf_bytes):
 
 def extract_text_ocr(pdf_bytes):
     text = ""
-    pdf_doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    pdf_doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     for page in pdf_doc:
         pix = page.get_pixmap(dpi=200)
         img_bytes = pix.tobytes("png")
@@ -127,7 +130,7 @@ def generate():
         Write everything in {selected_language} language only. Do not include markdown formatting like triple backticks json, just raw JSON.
         """
 
-        response = model.generate_content(prompt, request_options={"timeout": 60})
+        response = client.models.generate_content(model=MODEL_NAME, contents=prompt)
         raw_text = response.text.strip()
 
         if raw_text.startswith("```"):
