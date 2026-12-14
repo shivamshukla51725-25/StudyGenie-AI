@@ -1,0 +1,22 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<h1>Create your account</h1>
+<p class="sub">It takes a minute. Your sets will be saved here in the next update.</p>
+<form method="POST">
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" value="{{ name or '' }}" required autofocus autocomplete="name">
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" value="{{ email or '' }}" required autocomplete="email">
+
+    <label for="password">Password (at least 8 characters)</label>
+    <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+
+    <label for="confirm">Confirm password</label>
+    <input type="password" id="confirm" name="confirm" required minlength="8" autocomplete="new-password">
+
+    <button type="submit">Sign up</button>
+</form>
+<p class="alt">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}
