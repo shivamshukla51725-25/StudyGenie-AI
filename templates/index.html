@@ -251,6 +251,7 @@
             <a class="sec-link" href="#how">How it works</a>
             <a class="sec-link" href="#features">Features</a>
             {% if current_user.is_authenticated %}
+                <a href="{{ url_for('library') }}">My Library</a>
                 <span class="who">Hi, {{ current_user.name.split(' ')[0] }}</span>
                 <a class="navbtn" href="{{ url_for('auth.logout') }}">Log out</a>
             {% else %}

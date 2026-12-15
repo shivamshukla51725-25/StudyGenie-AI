@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Library - StudyGenie AI</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23D9A441' d='M50 5 L58 42 L95 50 L58 58 L50 95 L42 58 L5 50 L42 42 Z'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #131314; --card: #1E1F20; --border: #3C3F42; --field: #2D2F31;
+            --mustard: #D9A441; --text: #E8E6E3; --muted: #9AA0A6; --panel-border: #3C3F4250;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--ink); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        header { display: flex; align-items: center; justify-content: space-between; padding: 16px 36px; border-bottom: 1px solid var(--panel-border); }
+        header a.left { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        header svg { width: 22px; height: 22px; }
+        header .brand { font-family: 'Source Serif 4', serif; color: var(--text); font-size: 17px; font-weight: 700; }
+        nav { display: flex; align-items: center; gap: 20px; }
+        nav a { color: var(--muted); font-size: 14px; text-decoration: none; }
+        nav a:hover { color: var(--text); }
+        nav .who { font-size: 14px; font-weight: 600; }
+        nav a.navbtn { color: #1F1708; background: var(--mustard); padding: 7px 14px; border-radius: 8px; font-weight: 700; }
+        main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 40px 36px 60px; }
+        @media (max-width: 700px) { header { padding: 14px 20px; } main { padding: 28px 20px 50px; } }
+        .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+        h1 { font-family: 'Source Serif 4', serif; font-size: 32px; margin: 0 0 4px; }
+        .sub { color: var(--muted); font-size: 14px; margin: 0; }
+        .new { background: var(--mustard); color: #1F1708; padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; transition: transform 0.15s ease; }
+        .new:hover { transform: translateY(-2px); }
+        .msg { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; background: #1C2E22; border: 1px solid #6FCF97; color: #6FCF97; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+        .set { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; transition: transform 0.18s ease, border-color 0.18s ease; }
+        .set:hover { transform: translateY(-4px); border-color: rgba(217,164,65,0.6); }
+        .set h3 { margin: 0; font-size: 16px; word-break: break-word; line-height: 1.35; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { font-size: 12px; color: var(--muted); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; }
+        .chip.m { color: var(--mustard); border-color: rgba(217,164,65,0.4); }
+        .date { font-size: 12px; color: var(--muted); }
+        .actions { display: flex; gap: 10px; margin-top: auto; }
+        .actions a.open { flex: 1; text-align: center; background: var(--mustard); color: #1F1708; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 13px; text-decoration: none; }
+        .actions form { margin: 0; }
+        .actions button { background: var(--field); color: #E88273; border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+        .actions button:hover { border-color: #E88273; }
+        .empty { text-align: center; border: 2px dashed var(--border); border-radius: 16px; padding: 60px 20px; color: var(--muted); }
+        .empty .big { font-size: 40px; margin-bottom: 10px; }
+        .empty h2 { color: var(--text); font-family: 'Source Serif 4', serif; margin: 0 0 8px; }
+        footer { text-align: center; padding: 18px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--panel-border); }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="left" href="{{ url_for('home') }}">
+            <svg viewBox="0 0 100 100"><path fill="#D9A441" d="M50 5 L58 42 L95 50 L58 58 L50 95 L42 58 L5 50 L42 42 Z"/></svg>
+            <span class="brand">StudyGenie AI</span>
+        </a>
+        <nav>
+            <a href="{{ url_for('home') }}">Home</a>
+            <span class="who">Hi, {{ current_user.name.split(' ')[0] }}</span>
+            <a class="navbtn" href="{{ url_for('auth.logout') }}">Log out</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="top">
+            <div>
+                <h1>My Library</h1>
+                <p class="sub">{{ sets|length }} saved study set{{ '' if sets|length == 1 else 's' }}</p>
+            </div>
+            <a class="new" href="{{ url_for('home') }}">+ New study set</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="msg">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if sets %}
+        <div class="grid">
+            {% for s in sets %}
+            <div class="set">
+                <h3>{{ s.title }}</h3>
+                <div class="chips">
+                    <span class="chip m">{{ {'both': 'Flashcards + Quiz', 'flashcards': 'Flashcards', 'quiz': 'Quiz'}.get(s.mode, s.mode) }}</span>
+                    {% if s.flashcard_count %}<span class="chip">{{ s.flashcard_count }} cards</span>{% endif %}
+                    {% if s.quiz_count %}<span class="chip">{{ s.quiz_count }} questions</span>{% endif %}
+                    <span class="chip">{{ s.language }}</span>
+                </div>
+                <div class="date">Created on {{ s.created_at.strftime('%d %b %Y') }}</div>
+                <div class="actions">
+                    <a class="open" href="{{ url_for('view_set', set_id=s.id) }}">Open</a>
+                    <form method="POST" action="{{ url_for('delete_set', set_id=s.id) }}" onsubmit="return confirm('Delete this study set? This cannot be undone.');">
+                        <button type="submit">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <div class="big">📚</div>
+            <h2>No saved sets yet</h2>
+            <p>Upload your first PDF and your flashcards and quiz will be saved here automatically.</p>
+            <a class="new" href="{{ url_for('home') }}">Create your first set</a>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer>Built by Shivam Shukla and Shivam Rai · College Project</footer>
+</body>
+</html>

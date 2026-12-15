@@ -1,5 +1,6 @@
 flask
 Flask-SQLAlchemy
+SQLAlchemy<2.1
 Flask-Login
 PyPDF2
 google-genai
@@ -7,4 +8,3 @@ pytesseract
 PyMuPDF
 Pillow
 python-dotenv
-SQLAlchemy<2.1
