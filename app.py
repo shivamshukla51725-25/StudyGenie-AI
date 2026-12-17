@@ -71,19 +71,23 @@ def generate():
         return error_page("Invalid file type. Please upload a PDF file only.")
 
     try:
-        text = get_text(uploaded_file.read())
+        text, truncated = get_text(uploaded_file.read())
         if not text:
             return error_page("Could not read any text from this PDF, even with OCR. "
                               "The image quality might be too low. Please try a clearer file.")
 
-        text = text[:settings.MAX_TEXT_CHARS]
-        flashcards, quiz = generate_study_material(text, mode, language)
+        flashcards, quiz, note = generate_study_material(text, mode, language)
     except Exception as e:
         return error_page(f"AI could not generate content. Reason: {e}")
 
+    notes = [note] if note else []
+    if truncated:
+        notes.append(f"only the first {settings.MAX_TOTAL_CHARS:,} characters read")
+    title = uploaded_file.filename + (f" ({'; '.join(notes)})" if notes else "")
+
     study_set = StudySet(
         user_id=current_user.id,
-        title=uploaded_file.filename,
+        title=title[:255],
         mode=mode,
         language=language,
         flashcards_json=json.dumps(flashcards, ensure_ascii=False),

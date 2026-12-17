@@ -9,27 +9,41 @@ import settings
 pytesseract.pytesseract.tesseract_cmd = settings.TESSERACT_PATH
 
 
-def extract_text_normal(pdf_bytes):
+def extract_text_normal(pdf_bytes, limit):
     reader = PyPDF2.PdfReader(io.BytesIO(pdf_bytes))
-    text = ""
+    text, truncated = "", False
     for page in reader.pages:
-        text += page.extract_text() or ""
-    return text
+        text += (page.extract_text() or "") + "\n"
+        if len(text) > limit:
+            truncated = True
+            break
+    return text, truncated
 
 
-def extract_text_ocr(pdf_bytes):
-    text = ""
+def extract_text_ocr(pdf_bytes, limit, max_pages):
     doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
-    for page in doc:
+    text, truncated = "", False
+    for number, page in enumerate(doc):
+        if number >= max_pages:
+            truncated = True
+            break
         pix = page.get_pixmap(dpi=settings.OCR_DPI)
         img = Image.open(io.BytesIO(pix.tobytes("png")))
-        text += pytesseract.image_to_string(img)
-    return text
+        text += pytesseract.image_to_string(img) + "\n"
+        if len(text) > limit:
+            truncated = True
+            break
+    return text, truncated
 
 
 def get_text(pdf_bytes):
-    """Pehle normal reading, text na mile to OCR."""
-    text = extract_text_normal(pdf_bytes)
+    """Returns (text, truncated). Pehle normal reading, text na mile to OCR."""
+    limit = settings.MAX_TOTAL_CHARS
+    text, truncated = extract_text_normal(pdf_bytes, limit)
     if not text.strip():
-        text = extract_text_ocr(pdf_bytes)
-    return text.strip()
+        text, truncated = extract_text_ocr(pdf_bytes, limit, settings.MAX_OCR_PAGES)
+    text = text.strip()
+    if len(text) > limit:
+        text = text[:limit]
+        truncated = True
+    return text, truncated
